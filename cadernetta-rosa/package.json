@@ -1,5 +1,5 @@
 {
-  "name": "fin-app",
+  "name": "cadernetta-rosa",
   "version": "1.0.0",
   "main": "index.ts",
   "dependencies": {
@@ -7,6 +7,7 @@
     "@expo-google-fonts/space-grotesk": "^0.4.1",
     "@expo-google-fonts/space-mono": "^0.4.2",
     "@react-native-async-storage/async-storage": "2.2.0",
+    "@supabase/supabase-js": "^2.120.0",
     "expo": "~58.1.2",
     "expo-constants": "~58.0.16",
     "expo-font": "~58.0.12",
@@ -19,7 +20,8 @@
     "react-native": "0.88.2",
     "react-native-safe-area-context": "~5.11.1",
     "react-native-screens": "~4.31.0",
-    "react-native-svg": "15.16.0"
+    "react-native-svg": "15.16.0",
+    "react-native-url-polyfill": "^4.0.0"
   },
   "devDependencies": {
     "@types/react": "~19.3.0",

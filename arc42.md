@@ -1,4 +1,4 @@
-# Documentação de Arquitetura de Software — FIN
+# Documentação de Arquitetura de Software — Cadernetta Rosa
 
 **Modelo:** arc42 + C4 Model  
 **Versão:** 1.0 (MVP)  
@@ -69,7 +69,7 @@ Fluxo guiado obrigatório após o primeiro login para configurar o ambiente fina
 ### 5.1 Contêineres do Sistema (C4 — Nível 2)
 | Contêiner | Tecnologia | Responsabilidade Principal |
 | :--- | :--- | :--- |
-| **App Mobile (FIN)** | React Native / Expo | Interface do usuário, captura de comprovantes, gerenciamento da fila de cache offline e exibição do saldo. |
+| **App Mobile (Cadernetta Rosa)** | React Native / Expo | Interface do usuário, captura de comprovantes, gerenciamento da fila de cache offline e exibição do saldo. |
 | **Cache / Fila Local** | SQLite / AsyncStorage (Device) | Armazenamento local do estado em cache e fila de sincronização de transações offline. |
 | **Supabase Auth** | GoTrue (Supabase) | Cadastro, login via e-mail/senha, gestão de sessão e emissão de tokens JWT. |
 | **Banco de Dados** | PostgreSQL (Supabase) | Persistência relacional de categorias e transações financeiras com políticas de RLS. |
@@ -77,7 +77,7 @@ Fluxo guiado obrigatório após o primeiro login para configurar o ambiente fina
 
 ### 5.2 Componentes Internos (C4 — Nível 3)
 
-#### App Mobile (FIN)
+#### App Mobile (Cadernetta Rosa)
 * **Auth Module:** Fluxos de cadastro/login (e-mail e senha) e renovação de sessão JWT.
 * **Dashboard & Saldo:** Exibe saldo consolidado (`Entradas - Saídas`) e extrato recente (lendo do cache local e atualizando via Supabase).
 * **Transaction Form & Scanner:** Formulário de lançamento manual e captura de câmera/galeria, recebendo sugestões da IA para revisão do usuário.
@@ -171,4 +171,4 @@ Fluxo guiado obrigatório após o primeiro login para configurar o ambiente fina
 
 
 ## 12. Glossário
-*(Seção reservada para preenchimento ao final do desenvolvimento com os termos consolidados do código e do domínio do FIN.)*
+*(Seção reservada para preenchimento ao final do desenvolvimento com os termos consolidados do código e do domínio da Cadernetta Rosa.)*

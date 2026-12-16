@@ -1,4 +1,5 @@
 {
+  "name": "cadernetta-rosa",
   "dependencies": {
     "@supabase/supabase-js": "^2.120.0",
     "react-native-url-polyfill": "^4.0.0"
