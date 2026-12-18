@@ -18,7 +18,7 @@ import {
   PiggyBank,
   Plane,
 } from 'lucide-react-native';
-import { supabase } from '../lib/supabase';
+import { supabase, verifyPasswordCredentials } from '../lib/supabase';
 import { COLORS, FONTS } from '../theme/tokens';
 import { RetroCard } from '../components/RetroCard';
 import { RetroInput } from '../components/RetroInput';
@@ -156,14 +156,8 @@ export function AuthScreen({ onAuthenticated }: AuthScreenProps) {
       }
 
       // Valida a senha
-      const { error: signInError } = await supabase.auth.signInWithPassword({
-        email: resolvedEmail,
-        password,
-      });
+      const signInError = await verifyPasswordCredentials(resolvedEmail, password);
       if (signInError) throw new Error('Usuário ou senha inválidos.');
-
-      // Encerra sessão provisória até validar o 2º fator (Token por e-mail)
-      await supabase.auth.signOut();
 
       // Dispara o token OTP para o e-mail cadastrado
       const { error: otpError } = await supabase.auth.signInWithOtp({
