@@ -1,5 +1,6 @@
 import React, { useEffect, useState } from 'react';
-import { SafeAreaView, ActivityIndicator, View, StyleSheet } from 'react-native';
+import { ActivityIndicator, View, StyleSheet } from 'react-native';
+import { SafeAreaProvider, SafeAreaView } from 'react-native-safe-area-context';
 import { useFonts, SpaceGrotesk_700Bold } from '@expo-google-fonts/space-grotesk';
 import { SpaceMono_400Regular, SpaceMono_700Bold } from '@expo-google-fonts/space-mono';
 import { Inter_400Regular, Inter_600SemiBold } from '@expo-google-fonts/inter';
@@ -64,18 +65,20 @@ export default function App() {
   }
 
   return (
-    <SafeAreaView style={styles.container}>
-      {!session ? (
-        <AuthScreen onAuthenticated={() => {}} />
-      ) : !onboardingDone ? (
-        <OnboardingScreen
-          userId={session.user.id}
-          onComplete={() => setOnboardingDone(true)}
-        />
-      ) : (
-        <MainShell userId={session.user.id} />
-      )}
-    </SafeAreaView>
+    <SafeAreaProvider>
+      <SafeAreaView style={styles.container}>
+        {!session ? (
+          <AuthScreen onAuthenticated={() => {}} />
+        ) : !onboardingDone ? (
+          <OnboardingScreen
+            userId={session.user.id}
+            onComplete={() => setOnboardingDone(true)}
+          />
+        ) : (
+          <MainShell userId={session.user.id} />
+        )}
+      </SafeAreaView>
+    </SafeAreaProvider>
   );
 }
 

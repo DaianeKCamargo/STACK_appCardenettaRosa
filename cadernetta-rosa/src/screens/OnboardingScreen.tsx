@@ -131,8 +131,6 @@ export function OnboardingScreen({ userId, onComplete }: OnboardingScreenProps) 
 
     return (
         <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-            <Text style={styles.brand}>CADERNETTA ROSA // CONFIGURAÇÃO INICIAL</Text>
-
             {/* Indicador de progresso */}
             <View style={styles.progressRow}>
                 {[1, 2, 3, 4].map((num) => (
@@ -360,12 +358,6 @@ export function OnboardingScreen({ userId, onComplete }: OnboardingScreenProps) 
 const styles = StyleSheet.create({
     container: { flex: 1, backgroundColor: COLORS.background },
     content: { padding: 20, paddingTop: 32, paddingBottom: 48 },
-    brand: {
-        fontFamily: FONTS.monoBold,
-        fontSize: 14,
-        color: COLORS.ink,
-        marginBottom: 16,
-    },
     progressRow: {
         flexDirection: 'row',
         gap: 10,

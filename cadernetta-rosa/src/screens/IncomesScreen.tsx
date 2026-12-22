@@ -353,8 +353,6 @@ export function IncomesScreen({ userId }: IncomesScreenProps) {
       style={styles.container}
       contentContainerStyle={styles.content}
     >
-      <Text style={styles.brand}>CADERNETTA ROSA // RECEITAS</Text>
-
       {/* Formulário: Adicionar / Editar Entrada */}
       <RetroCard
         headerLabel={editingId ? 'Editando receita' : 'Nova receita'}
@@ -565,7 +563,6 @@ export function IncomesScreen({ userId }: IncomesScreenProps) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 18, paddingTop: 36, paddingBottom: 40 },
-  brand: { fontFamily: FONTS.monoBold, fontSize: 13, color: COLORS.ink, marginBottom: 12 },
   fieldLabel: { fontFamily: FONTS.monoBold, fontSize: 11, color: COLORS.ink, marginBottom: 6 },
   dropdownBtn: {
     flexDirection: 'row',

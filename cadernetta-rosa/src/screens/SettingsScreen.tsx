@@ -127,8 +127,6 @@ export function SettingsScreen({ userId, onProfileUpdated }: SettingsScreenProps
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.brand}>CADERNETTA ROSA // AJUSTES</Text>
-
       {/* Seletor de seção */}
       <View style={styles.pillsRow}>
         {[
@@ -241,7 +239,6 @@ export function SettingsScreen({ userId, onProfileUpdated }: SettingsScreenProps
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 18, paddingBottom: 36 },
-  brand: { fontFamily: FONTS.monoBold, fontSize: 13, color: COLORS.ink, marginBottom: 12 },
   pillsRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
   pill: {
     flex: 1,

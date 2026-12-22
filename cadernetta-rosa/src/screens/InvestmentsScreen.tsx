@@ -125,8 +125,6 @@ export function InvestmentsScreen({ userId }: InvestmentsScreenProps) {
 
   return (
     <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.brand}>CADERNETTA ROSA // INVESTIMENTOS</Text>
-
       <RetroCard
         headerLabel="Consolidado da carteira"
         headerBg={COLORS.accentPink}
@@ -232,7 +230,6 @@ export function InvestmentsScreen({ userId }: InvestmentsScreenProps) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 18, paddingBottom: 36 },
-  brand: { fontFamily: FONTS.monoBold, fontSize: 13, color: COLORS.ink, marginBottom: 12 },
   grid: { flexDirection: 'row', flexWrap: 'wrap', gap: 10 },
   statBox: {
     width: '47%',

@@ -422,8 +422,6 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
       style={styles.container}
       contentContainerStyle={styles.content}
     >
-      <Text style={styles.brand}>CADERNETTA ROSA // DESPESAS</Text>
-
       {/* Formulário: Adicionar / Editar Despesa */}
       <RetroCard
         headerLabel={editingId ? 'Editando despesa' : 'Nova despesa'}
@@ -679,7 +677,6 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
 const styles = StyleSheet.create({
   container: { flex: 1, backgroundColor: COLORS.background },
   content: { padding: 18, paddingTop: 44, paddingBottom: 40 },
-  brand: { fontFamily: FONTS.monoBold, fontSize: 13, color: COLORS.ink, marginBottom: 12 },
   fieldLabel: { fontFamily: FONTS.monoBold, fontSize: 11, color: COLORS.ink, marginBottom: 6 },
   dropdownBtn: {
     flexDirection: 'row',
