@@ -196,6 +196,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
 
   const [banks, setBanks] = useState<NamedItem[]>([]);
   const [categories, setCategories] = useState<NamedItem[]>([]);
+  const [investments, setInvestments] = useState<NamedItem[]>([]);
   const [expenses, setExpenses] = useState<ExpenseRow[]>([]);
   const [saving, setSaving] = useState(false);
 
@@ -205,6 +206,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
   const [amountInput, setAmountInput] = useState('');
   const [notesInput, setNotesInput] = useState('');
   const [selectedCategoryId, setSelectedCategoryId] = useState('');
+  const [selectedInvestmentId, setSelectedInvestmentId] = useState('');
   const [paymentMethod, setPaymentMethod] = useState<PaymentMethod>('cash');
   const [selectedBankId, setSelectedBankId] = useState('');
   const [isInstallment, setIsInstallment] = useState(false);
@@ -213,7 +215,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
   const [selectedFilters, setSelectedFilters] = useState<SelectedFilter[]>([]);
 
   async function loadAll() {
-    const [bRes, cRes, eRes] = await Promise.all([
+    const [bRes, cRes, eRes, iRes] = await Promise.all([
       supabase.from('banks').select('id, name').eq('user_id', userId).order('name'),
       supabase.from('expense_categories').select('id, name').eq('user_id', userId).order('name'),
       supabase
@@ -221,11 +223,13 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
         .select('*')
         .eq('user_id', userId)
         .order('expense_date', { ascending: false }),
+      supabase.from('investments').select('id, name').eq('user_id', userId).order('name'),
     ]);
 
     if (bRes.data) setBanks(bRes.data);
     if (cRes.data) setCategories(cRes.data);
     if (eRes.data) setExpenses(eRes.data);
+    if (iRes.data) setInvestments(iRes.data);
   }
 
   useEffect(() => {
@@ -243,6 +247,17 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
     banks.forEach((b) => m.set(b.id, b.name));
     return m;
   }, [banks]);
+
+  const investmentMap = useMemo(() => {
+    const m = new Map<string, string>();
+    investments.forEach((inv) => m.set(inv.id, inv.name));
+    return m;
+  }, [investments]);
+
+  const isInvestCategorySelected = useMemo(() => {
+    const catName = categoryMap.get(selectedCategoryId) || '';
+    return catName.trim().toLowerCase() === 'investir';
+  }, [selectedCategoryId, categoryMap]);
 
   const filterOptions = useMemo<Record<FilterType, { key: string; label: string }[]>>(() => {
     const uniqueMonths = Array.from(
@@ -303,6 +318,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
     setAmountInput('');
     setNotesInput('');
     setSelectedCategoryId('');
+    setSelectedInvestmentId('');
     setPaymentMethod('cash');
     setSelectedBankId('');
     setIsInstallment(false);
@@ -315,6 +331,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
     setAmountInput((Number(exp.amount_cents) / 100).toFixed(2).replace('.', ','));
     setNotesInput(exp.description || '');
     setSelectedCategoryId(exp.category_id);
+    setSelectedInvestmentId('');
     setPaymentMethod(exp.payment_method);
     setSelectedBankId(exp.bank_id || '');
     setIsInstallment(false);
@@ -334,6 +351,19 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
 
     if (!selectedCategoryId) {
       return Alert.alert('Categoria obrigatória', 'Selecione uma categoria.');
+    }
+
+    if (!editingId && isInvestCategorySelected && !selectedInvestmentId) {
+      if (investments.length === 0) {
+        return Alert.alert(
+          'Nenhum ativo cadastrado',
+          'Cadastre pelo menos um ativo na aba Investir antes de lançar um aporte.'
+        );
+      }
+      return Alert.alert(
+        'Ativo obrigatório',
+        'Selecione para qual ativo de investimento vai este aporte.'
+      );
     }
 
     const needsBank = paymentMethod !== 'cash';
@@ -389,6 +419,21 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
           recurrence_type: 'single',
         });
         if (error) throw error;
+
+        // Se a categoria for "Investir", registra automaticamente o aporte em investment_transactions
+        if (isInvestCategorySelected && selectedInvestmentId) {
+          const { error: invTxErr } = await supabase
+            .from('investment_transactions')
+            .insert({
+              user_id: userId,
+              investment_id: selectedInvestmentId,
+              transaction_type: 'contribution',
+              amount_cents: totalCents,
+              notes: notesInput.trim() || 'Aporte via Despesas',
+              transaction_date: isoDate,
+            });
+          if (invTxErr) throw invTxErr;
+        }
       }
 
       resetForm();
@@ -450,7 +495,7 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
 
         <RetroInput
           label="OBSERVAÇÃO"
-          placeholder="ex: Mercado, Farmácia, Netflix..."
+          placeholder="ex: Mercado, Farmácia, Aporte mensal..."
           value={notesInput}
           onChangeText={setNotesInput}
         />
@@ -460,8 +505,39 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
           placeholder="Selecione a categoria..."
           valueLabel={selectedCategoryId ? categoryMap.get(selectedCategoryId) || '' : ''}
           options={categories.map((c) => ({ key: c.id, label: c.name }))}
-          onSelect={(key) => setSelectedCategoryId(key)}
+          onSelect={(key) => {
+            setSelectedCategoryId(key);
+            const catName = categoryMap.get(key) || '';
+            if (catName.trim().toLowerCase() === 'investir') {
+              if (!selectedInvestmentId && investments[0]) {
+                setSelectedInvestmentId(investments[0].id);
+              }
+            } else {
+              setSelectedInvestmentId('');
+            }
+          }}
         />
+
+        {!editingId && isInvestCategorySelected && (
+          <View style={styles.investBox}>
+            <Text style={styles.investHint}>
+              Este valor será lançado automaticamente como Aporte na aba Investir.
+            </Text>
+            <RetroDropdown
+              label="ATIVO DE INVESTIMENTO"
+              placeholder={
+                investments.length === 0
+                  ? 'Cadastre um ativo na aba Investir'
+                  : 'Selecione o ativo...'
+              }
+              valueLabel={
+                selectedInvestmentId ? investmentMap.get(selectedInvestmentId) || '' : ''
+              }
+              options={investments.map((inv) => ({ key: inv.id, label: inv.name }))}
+              onSelect={(key) => setSelectedInvestmentId(key)}
+            />
+          </View>
+        )}
 
         <RetroDropdown
           label="FORMA DE PAGAMENTO"
@@ -520,10 +596,18 @@ export function ExpensesScreen({ userId }: ExpensesScreenProps) {
                 ? 'SALVANDO...'
                 : editingId
                 ? 'SALVAR ALTERAÇÕES'
+                : isInvestCategorySelected
+                ? '+ SALVAR DESPESA E APORTE'
                 : '+ SALVAR DESPESA'
             }
             onPress={handleSaveExpense}
-            bg={editingId ? COLORS.accentYellow : COLORS.accentPink}
+            bg={
+              editingId
+                ? COLORS.accentYellow
+                : isInvestCategorySelected
+                ? COLORS.accentLime
+                : COLORS.accentPink
+            }
           />
           {editingId && (
             <RetroButton
@@ -716,6 +800,20 @@ const styles = StyleSheet.create({
   },
   dropdownOptionText: { fontFamily: FONTS.bodySemiBold, fontSize: 14, color: COLORS.ink },
   emptyOpt: { fontFamily: FONTS.body, fontSize: 13, color: COLORS.inkMuted, paddingVertical: 8 },
+  investBox: {
+    backgroundColor: '#E9F0D8',
+    borderWidth: BORDERS.width,
+    borderColor: COLORS.ink,
+    borderRadius: BORDERS.radius,
+    padding: 10,
+    marginBottom: 12,
+  },
+  investHint: {
+    fontFamily: FONTS.bodySemiBold,
+    fontSize: 12,
+    color: COLORS.ink,
+    marginBottom: 8,
+  },
   installmentBox: {
     backgroundColor: COLORS.accentPinkSoft,
     borderWidth: BORDERS.width,

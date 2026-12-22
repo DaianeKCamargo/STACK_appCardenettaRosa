@@ -93,9 +93,18 @@ export function OnboardingScreen({ userId, onComplete }: OnboardingScreenProps) 
             );
             if (incErr) throw incErr;
 
-            // 3. Insere Categorias de Despesa
+            // 3. Prepara categorias (se Investimentos estiver ativado, garante a categoria "Investir")
+            const finalCategories = [...categories];
+            if (
+                hasInvestments &&
+                !finalCategories.some((c) => c.name.trim().toLowerCase() === 'investir')
+            ) {
+                finalCategories.push({ name: 'Investir', hasDedicatedControl: true });
+            }
+
+            // Insere Categorias de Despesa
             const { error: catErr } = await supabase.from('expense_categories').insert(
-                categories.map((c) => ({
+                finalCategories.map((c) => ({
                     user_id: userId,
                     name: c.name,
                     has_dedicated_control: c.hasDedicatedControl,
@@ -311,7 +320,7 @@ export function OnboardingScreen({ userId, onComplete }: OnboardingScreenProps) 
                     {hasInvestments && (
                         <>
                             <Text style={styles.helper}>
-                                Cadastre seus ativos para registrar aportes, retiradas, reinvestimentos e dividendos.
+                                Ao ativar, criaremos automaticamente a categoria &quot;Investir&quot; nas suas despesas para lançar aportes direto de lá.
                             </Text>
                             <RetroInput
                                 label="NOME DO ATIVO"
